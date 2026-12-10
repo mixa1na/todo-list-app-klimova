@@ -1,0 +1,54 @@
+@model TodoListApp.WebApp.Models.TodoTasks.TodoTaskIndexViewModel
+@{
+    ViewData["Title"] = $"Tasks — {Model.TodoListTitle}";
+}
+
+<h1>Tasks</h1>
+<h2 class="h4 text-muted">@Model.TodoListTitle</h2>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+
+<p>
+    <a asp-action="Create" asp-route-todoListId="@Model.TodoListId" class="btn btn-primary">Create New Task</a>
+    <a asp-controller="TodoLists" asp-action="Index" class="btn btn-secondary">Back to Lists</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Assignee</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.Items.Count == 0)
+    {
+        <tr>
+            <td colspan="5">No tasks found in this list.</td>
+        </tr>
+    }
+    else
+    {
+        @foreach (var item in Model.Items)
+        {
+            <tr class="@(item.IsOverdue ? "task-overdue" : null)">
+                <td>@item.Title</td>
+                <td><span class="badge text-bg-secondary">@item.Status</span></td>
+                <td>@item.DueDate.ToString("d")</td>
+                <td>@item.AssigneeId</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>

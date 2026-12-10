@@ -1,0 +1,77 @@
+@model TodoListApp.WebApp.Models.AssignedTasks.AssignedTaskIndexViewModel
+@using TodoListApp.WebApp.Data.Entities
+@using TodoListApp.WebApp.Models.AssignedTasks
+@{
+    ViewData["Title"] = "Assigned to Me";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label asp-for="Filter" class="form-label"></label>
+        <select asp-for="Filter" name="filter" class="form-select" asp-items="Html.GetEnumSelectList<StatusFilter>()"></select>
+    </div>
+    <div class="col-auto">
+        <label asp-for="Sort" class="form-label"></label>
+        <select asp-for="Sort" name="sort" class="form-select" asp-items="Html.GetEnumSelectList<SortOption>()"></select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>List</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Change status</th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.Items.Count == 0)
+    {
+        <tr>
+            <td colspan="5">No assigned tasks match the current filter.</td>
+        </tr>
+    }
+    else
+    {
+        @foreach (var item in Model.Items)
+        {
+            <tr class="@(item.IsOverdue ? "task-overdue" : null)">
+                <td>
+                    <a asp-controller="TodoTasks" asp-action="Details" asp-route-id="@item.Id">@item.Title</a>
+                </td>
+                <td>@item.TodoListTitle</td>
+                <td>@item.DueDate.ToString("d")</td>
+                <td><span class="badge text-bg-secondary">@item.Status</span></td>
+                <td>
+                    <form asp-action="ChangeStatus" method="post" class="d-flex gap-2 align-items-center">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="filter" value="@Model.Filter" />
+                        <input type="hidden" name="sort" value="@Model.Sort" />
+                        <select name="newStatus" class="form-select form-select-sm">
+                            @foreach (TodoTaskStatus statusOption in Enum.GetValues<TodoTaskStatus>())
+                            {
+                                if (statusOption == item.Status)
+                                {
+                                    <option value="@statusOption" selected="selected">@statusOption</option>
+                                }
+                                else
+                                {
+                                    <option value="@statusOption">@statusOption</option>
+                                }
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>

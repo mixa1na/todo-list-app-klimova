@@ -1,0 +1,45 @@
+@model TodoListApp.WebApp.Models.TodoTasks.TodoTaskViewModel
+@{
+    ViewData["Title"] = "Task Details";
+}
+
+<h1 class="@(Model.IsOverdue ? "task-overdue" : null)">@ViewData["Title"]</h1>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="alert">@successMessage</div>
+}
+
+@if (Model.IsOverdue)
+{
+    <div class="alert alert-danger" role="alert">This task is overdue.</div>
+}
+
+<dl class="row @(Model.IsOverdue ? "task-overdue" : null)">
+    <dt class="col-sm-2">Title</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+
+    <dt class="col-sm-2">Description</dt>
+    <dd class="col-sm-10">@Model.Description</dd>
+
+    <dt class="col-sm-2">Status</dt>
+    <dd class="col-sm-10"><span class="badge text-bg-secondary">@Model.Status</span></dd>
+
+    <dt class="col-sm-2">Created</dt>
+    <dd class="col-sm-10">@Model.CreatedDate.ToString("g")</dd>
+
+    <dt class="col-sm-2">Due Date</dt>
+    <dd class="col-sm-10">@Model.DueDate.ToString("d")</dd>
+
+    <dt class="col-sm-2">Assignee</dt>
+    <dd class="col-sm-10">@Model.AssigneeId</dd>
+
+    <dt class="col-sm-2">To-do List</dt>
+    <dd class="col-sm-10">@Model.TodoListTitle</dd>
+</dl>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+    <a asp-action="Index" asp-route-todoListId="@Model.TodoListId" class="btn btn-secondary">Back to Tasks</a>
+</p>
